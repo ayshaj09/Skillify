@@ -1,8 +1,8 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-// Wrap a route element with this to require login, and optionally a specific role.
-// Usage: <ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>
+// Use as a layout route guard: <Route element={<ProtectedRoute role="admin" />}>...</Route>
+// or wrap a single element directly: <ProtectedRoute role="admin"><Page /></ProtectedRoute>
 export default function ProtectedRoute({ children, role }) {
   const { user, loading } = useAuth();
 
@@ -22,5 +22,5 @@ export default function ProtectedRoute({ children, role }) {
     return <Navigate to="/" replace />;
   }
 
-  return children;
+  return children ?? <Outlet />;
 }

@@ -18,7 +18,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       const user = await login(form.email, form.password);
-      navigate(user.role === 'admin' ? '/admin' : '/dashboard');
+      navigate(user.role === 'admin' ? '/admin' : '/home');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please try again.');
     } finally {
@@ -27,7 +27,7 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-65px)] items-center justify-center bg-slate-50 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
       <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
         <div className="mb-6 flex flex-col items-center gap-2">
           <div className="rounded-full bg-indigo-50 p-3">
