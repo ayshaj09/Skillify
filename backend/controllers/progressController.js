@@ -13,15 +13,19 @@ const getMyCourses = async (req, res) => {
       .map((doc) => {
         const totalLessons = doc.course.lessons.length;
         const completedCount = doc.completedLessons.length;
+        const completedSet = new Set(doc.completedLessons.map((id) => id.toString()));
+        const nextLesson = doc.course.lessons.find((l) => !completedSet.has(l._id.toString()));
         return {
           course: {
             _id: doc.course._id,
             title: doc.course.title,
             description: doc.course.description,
+            category: doc.course.category || 'General',
           },
           completedCount,
           totalLessons,
           percentage: totalLessons === 0 ? 0 : Math.round((completedCount / totalLessons) * 100),
+          nextLesson: nextLesson ? { _id: nextLesson._id, title: nextLesson.title } : null,
         };
       });
 

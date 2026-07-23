@@ -12,20 +12,22 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
-      <Link to="/" className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-        <GraduationCap className="h-6 w-6 text-indigo-600" />
-        Skillify
+    <nav className="flex items-center justify-between border-b border-indigo-100 bg-white/80 px-6 py-4 backdrop-blur-sm">
+      <Link to="/" className="flex items-center gap-2 text-lg font-bold text-slate-900">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400 text-white shadow-sm">
+          <GraduationCap className="h-5 w-5" />
+        </span>
+        Skillify <span aria-hidden>✨</span>
       </Link>
 
       {user && (
         <div className="flex items-center gap-4">
-          <span className="text-sm text-slate-600">
-            {user.name} <span className="text-slate-400">({user.role})</span>
+          <span className="rounded-full bg-violet-50 px-3 py-1.5 text-sm text-violet-800">
+            {user.name} <span className="text-violet-500">({user.role})</span>
           </span>
           <button
             onClick={handleLogout}
-            className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-rose-50 hover:text-rose-600"
           >
             <LogOut className="h-4 w-4" />
             Logout

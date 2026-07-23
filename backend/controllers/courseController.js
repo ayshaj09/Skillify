@@ -10,7 +10,7 @@ const getCourses = async (req, res) => {
   try {
     const courses = await Course.find()
       .populate('instructor', 'name')
-      .select('title description instructor lessons createdAt')
+      .select('title description category instructor lessons createdAt')
       .lean();
 
     const enrolledIds = new Set((req.user.enrolledCourses || []).map((id) => id.toString()));
@@ -19,6 +19,7 @@ const getCourses = async (req, res) => {
       _id: course._id,
       title: course.title,
       description: course.description,
+      category: course.category || 'General',
       instructor: course.instructor,
       lessonCount: course.lessons.length,
       totalDuration: course.lessons.reduce((sum, l) => sum + (l.duration || 0), 0),
@@ -60,6 +61,7 @@ const getCourseById = async (req, res) => {
       _id: course._id,
       title: course.title,
       description: course.description,
+      category: course.category || 'General',
       instructor: course.instructor,
       isEnrolled,
       hasFullAccess,
@@ -75,7 +77,7 @@ const getCourseById = async (req, res) => {
 // @access  Private/Admin
 const createCourse = async (req, res) => {
   try {
-    const { title, description, lessons } = req.body;
+    const { title, description, category, lessons } = req.body;
 
     if (!title || !description) {
       return res.status(400).json({ message: 'Title and description are required' });
@@ -92,6 +94,7 @@ const createCourse = async (req, res) => {
     const course = await Course.create({
       title,
       description,
+      category: category || undefined,
       instructor: req.user._id,
       lessons,
     });
@@ -110,7 +113,7 @@ const createCourse = async (req, res) => {
 // @access  Private/Admin
 const updateCourse = async (req, res) => {
   try {
-    const { title, description, lessons } = req.body;
+    const { title, description, category, lessons } = req.body;
 
     const course = await Course.findById(req.params.id);
     if (!course) {
@@ -119,6 +122,7 @@ const updateCourse = async (req, res) => {
 
     if (title !== undefined) course.title = title;
     if (description !== undefined) course.description = description;
+    if (category !== undefined) course.category = category;
     if (lessons !== undefined) course.lessons = lessons;
 
     const updated = await course.save();

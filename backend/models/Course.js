@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// YouTube URL validator - accepts youtube.com/watch?v=, youtu.be/, and embed links
+//making table for course
 const YOUTUBE_URL_REGEX =
   /^(https?:\/\/)?(www\.)?(youtube\.com\/(watch\?v=|embed\/)|youtu\.be\/)[\w-]{11}(\S*)?$/;
 
@@ -44,6 +44,11 @@ const courseSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
+    },
+    category: {
+      type: String,
+      trim: true,
+      default: 'General',
     },
     lessons: [lessonSchema],
   },

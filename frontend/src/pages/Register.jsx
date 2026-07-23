@@ -27,18 +27,22 @@ export default function Register() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-amber-50 via-sky-50 to-emerald-50 px-4">
+      <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-amber-200/50 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-20 -right-10 h-72 w-72 rounded-full bg-sky-200/50 blur-3xl" />
+      <div className="pointer-events-none absolute left-1/4 top-10 h-40 w-40 rounded-full bg-emerald-200/40 blur-3xl" />
+
+      <div className="relative w-full max-w-sm rounded-3xl border border-white bg-white/90 p-8 shadow-lg backdrop-blur-sm">
         <div className="mb-6 flex flex-col items-center gap-2">
-          <div className="rounded-full bg-indigo-50 p-3">
-            <UserPlus className="h-6 w-6 text-indigo-600" />
+          <div className="rounded-2xl bg-gradient-to-br from-emerald-400 to-sky-400 p-3 text-white shadow-sm">
+            <UserPlus className="h-6 w-6" />
           </div>
-          <h1 className="text-xl font-semibold text-slate-900">Create your account</h1>
+          <h1 className="text-xl font-bold text-slate-900">Create your account 🎉</h1>
           <p className="text-sm text-slate-500">Sign up as a student to get started</p>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+          <div className="mb-4 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -50,7 +54,7 @@ export default function Register() {
               required
               value={form.name}
               onChange={handleChange}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-sm focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-200"
               placeholder="Jane Doe"
             />
           </div>
@@ -62,7 +66,7 @@ export default function Register() {
               required
               value={form.email}
               onChange={handleChange}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-sm focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-200"
               placeholder="you@example.com"
             />
           </div>
@@ -75,14 +79,14 @@ export default function Register() {
               minLength={6}
               value={form.password}
               onChange={handleChange}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-sm focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-200"
               placeholder="At least 6 characters"
             />
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:from-emerald-600 hover:to-sky-600 hover:shadow-md disabled:opacity-60"
           >
             {submitting ? 'Creating account...' : 'Sign up'}
           </button>
@@ -90,7 +94,7 @@ export default function Register() {
 
         <p className="mt-4 text-center text-sm text-slate-500">
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-indigo-600 hover:underline">
+          <Link to="/login" className="font-medium text-sky-600 hover:underline">
             Log in
           </Link>
         </p>

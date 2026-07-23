@@ -4,7 +4,7 @@ import Sidebar from './Sidebar';
 
 export default function DashboardLayout() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50/50 via-fuchsia-50/30 to-cyan-50/50">
       <Navbar />
       <div className="flex">
         <Sidebar />

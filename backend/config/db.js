@@ -1,5 +1,8 @@
+//opens connection to mongodb cluster
+
 const mongoose = require('mongoose');
 
+//asynchronous non blocking, dont wait for proc to end
 const connectDB = async () => {
   try {
     const conn = await mongoose.connect(process.env.MONGO_URI);

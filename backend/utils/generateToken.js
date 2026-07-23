@@ -1,10 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-/**
- * Signs a JWT for a given user id and attaches it to the response
- * as an HTTP-only cookie. Returns the raw token as well, in case a
- * caller (e.g. a mobile client) needs it in the response body too.
- */
+//takes the jwt and returns it as http only token and controller uses this for login process
 const generateToken = (res, userId) => {
   const token = jwt.sign({ id: userId }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',

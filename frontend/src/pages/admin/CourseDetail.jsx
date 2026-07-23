@@ -27,12 +27,12 @@ export default function CourseDetail() {
       <Link to="/admin" className="text-sm text-indigo-600 hover:underline">
         &larr; Back to courses
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold text-slate-900">{data.course.title}</h1>
+      <h1 className="mt-2 text-2xl font-bold text-slate-900">{data.course.title}</h1>
       <p className="mt-1 text-slate-500">Student enrollment &amp; progress.</p>
 
       {data.students.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <Users className="mx-auto h-10 w-10 text-slate-300" />
+        <div className="mt-8 rounded-2xl border-2 border-dashed border-indigo-200 bg-white/70 p-10 text-center">
+          <Users className="mx-auto h-10 w-10 text-indigo-300" />
           <p className="mt-3 text-sm text-slate-500">No students enrolled yet.</p>
         </div>
       ) : (
@@ -40,14 +40,14 @@ export default function CourseDetail() {
           {data.students.map(({ student, completedCount, totalLessons, percentage }) => (
             <div
               key={student._id}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
             >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium text-slate-900">{student.name}</p>
                   <p className="text-xs text-slate-400">{student.email}</p>
                 </div>
-                <span className="text-xs text-slate-400">
+                <span className="rounded-full bg-slate-50 px-2 py-1 text-xs text-slate-500">
                   {completedCount}/{totalLessons} lessons
                 </span>
               </div>

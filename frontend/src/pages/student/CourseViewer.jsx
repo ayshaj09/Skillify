@@ -4,6 +4,7 @@ import { CheckCircle2, Circle, FileText, Lock } from 'lucide-react';
 import { getCourse, enrollInCourse } from '../../api/courses';
 import { getCourseProgress, completeLesson } from '../../api/progress';
 import { getYoutubeEmbedUrl } from '../../utils/youtube';
+import { recordLessonCompletion, recordLastCourse } from '../../utils/streak';
 import ProgressBar from '../../components/ProgressBar';
 
 export default function CourseViewer() {
@@ -37,6 +38,17 @@ export default function CourseViewer() {
     [course, activeLessonId]
   );
 
+  useEffect(() => {
+    if (course?.hasFullAccess && activeLesson) {
+      recordLastCourse({
+        courseId: id,
+        courseTitle: course.title,
+        lessonId: activeLesson._id,
+        lessonTitle: activeLesson.title,
+      });
+    }
+  }, [id, course, activeLesson]);
+
   const percentage = useMemo(() => {
     if (!course || course.lessons.length === 0) return 0;
     return Math.round((completedLessons.length / course.lessons.length) * 100);
@@ -58,6 +70,7 @@ export default function CourseViewer() {
     try {
       const result = await completeLesson(id, activeLesson._id);
       setCompletedLessons(result.completedLessons.map(String));
+      recordLessonCompletion();
     } finally {
       setMarking(false);
     }
@@ -73,16 +86,18 @@ export default function CourseViewer() {
   if (!course.hasFullAccess) {
     return (
       <div className="mx-auto max-w-lg px-6 py-16 text-center">
-        <Lock className="mx-auto h-10 w-10 text-slate-300" />
-        <h1 className="mt-4 text-xl font-semibold text-slate-900">{course.title}</h1>
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-500">
+          <Lock className="h-8 w-8" />
+        </div>
+        <h1 className="mt-4 text-xl font-bold text-slate-900">{course.title}</h1>
         <p className="mt-2 text-sm text-slate-500">{course.description}</p>
         <p className="mt-1 text-xs text-slate-400">{course.lessons.length} lessons</p>
         <button
           onClick={handleEnroll}
           disabled={enrolling}
-          className="mt-6 rounded-md bg-indigo-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-60"
+          className="mt-6 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:opacity-90 disabled:opacity-60"
         >
-          {enrolling ? 'Enrolling...' : 'Enroll to unlock this course'}
+          {enrolling ? 'Enrolling...' : 'Enroll to unlock this course 🔓'}
         </button>
         <p className="mt-4 text-sm">
           <Link to="/" className="text-indigo-600 hover:underline">
@@ -102,12 +117,12 @@ export default function CourseViewer() {
         <Link to="/my-courses" className="text-sm text-indigo-600 hover:underline">
           &larr; My Courses
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900">{course.title}</h1>
+        <h1 className="mt-2 text-2xl font-bold text-slate-900">{course.title}</h1>
         <ProgressBar percentage={percentage} className="mt-3 max-w-md" />
 
         {activeLesson ? (
           <div className="mt-6">
-            <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
+            <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-sm">
               {embedUrl ? (
                 <iframe
                   key={activeLesson._id}
@@ -125,14 +140,14 @@ export default function CourseViewer() {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-medium text-slate-900">{activeLesson.title}</h2>
+              <h2 className="text-lg font-semibold text-slate-900">{activeLesson.title}</h2>
               <button
                 onClick={handleMarkComplete}
                 disabled={marking || completedLessons.includes(activeLesson._id)}
-                className="flex items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                {completedLessons.includes(activeLesson._id) ? 'Completed' : 'Mark as complete'}
+                {completedLessons.includes(activeLesson._id) ? 'Completed 🎉' : 'Mark as complete'}
               </button>
             </div>
 
@@ -141,7 +156,7 @@ export default function CourseViewer() {
                 href={activeLesson.pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 flex w-fit items-center gap-2 rounded-md border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 transition hover:border-indigo-300"
+                className="mt-4 flex w-fit items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-2 text-sm text-slate-700 transition hover:border-indigo-300"
               >
                 <FileText className="h-4 w-4 text-indigo-600" />
                 Download resource (PDF)
@@ -154,8 +169,8 @@ export default function CourseViewer() {
       </div>
 
       {/* Sidebar: lesson list */}
-      <aside className="w-full shrink-0 border-t border-slate-200 bg-white lg:w-80 lg:border-l lg:border-t-0">
-        <h3 className="px-5 py-4 text-sm font-semibold text-slate-900">Course Content</h3>
+      <aside className="w-full shrink-0 border-t border-indigo-100 bg-white/70 lg:w-80 lg:border-l lg:border-t-0">
+        <h3 className="px-5 py-4 text-sm font-semibold text-slate-900">Course Content 📖</h3>
         <ul className="divide-y divide-slate-100">
           {course.lessons.map((lesson, index) => {
             const isDone = completedLessons.includes(lesson._id);
@@ -169,11 +184,11 @@ export default function CourseViewer() {
                   }`}
                 >
                   {isDone ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-500" />
                   ) : (
                     <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />
                   )}
-                  <span className={isActive ? 'font-medium text-indigo-700' : 'text-slate-700'}>
+                  <span className={isActive ? 'font-semibold text-indigo-700' : 'text-slate-700'}>
                     {index + 1}. {lesson.title}
                     <span className="ml-1.5 text-xs text-slate-400">({lesson.duration}m)</span>
                   </span>
