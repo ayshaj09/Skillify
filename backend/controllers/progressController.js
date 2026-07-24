@@ -1,5 +1,6 @@
 const Course = require('../models/Course');
 const Progress = require('../models/Progress');
+const { getSignedResourceUrl } = require('./uploadController');
 
 // @desc    List the current student's enrolled courses with completion percentage
 // @route   GET /api/progress/my-courses
@@ -8,26 +9,31 @@ const getMyCourses = async (req, res) => {
   try {
     const progressDocs = await Progress.find({ student: req.user._id }).populate('course');
 
-    const myCourses = progressDocs
-      .filter((doc) => doc.course) // guard against a dangling ref if a course was deleted
-      .map((doc) => {
-        const totalLessons = doc.course.lessons.length;
-        const completedCount = doc.completedLessons.length;
-        const completedSet = new Set(doc.completedLessons.map((id) => id.toString()));
-        const nextLesson = doc.course.lessons.find((l) => !completedSet.has(l._id.toString()));
-        return {
-          course: {
-            _id: doc.course._id,
-            title: doc.course.title,
-            description: doc.course.description,
-            category: doc.course.category || 'General',
-          },
-          completedCount,
-          totalLessons,
-          percentage: totalLessons === 0 ? 0 : Math.round((completedCount / totalLessons) * 100),
-          nextLesson: nextLesson ? { _id: nextLesson._id, title: nextLesson.title } : null,
-        };
-      });
+    const myCourses = await Promise.all(
+      progressDocs
+        .filter((doc) => doc.course) // guard against a dangling ref if a course was deleted
+        .map(async (doc) => {
+          const totalLessons = doc.course.lessons.length;
+          const completedCount = doc.completedLessons.length;
+          const completedSet = new Set(doc.completedLessons.map((id) => id.toString()));
+          const nextLesson = doc.course.lessons.find((l) => !completedSet.has(l._id.toString()));
+          return {
+            course: {
+              _id: doc.course._id,
+              title: doc.course.title,
+              description: doc.course.description,
+              category: doc.course.category || 'General',
+              thumbnailUrl: doc.course.thumbnailKey
+                ? await getSignedResourceUrl(doc.course.thumbnailKey)
+                : undefined,
+            },
+            completedCount,
+            totalLessons,
+            percentage: totalLessons === 0 ? 0 : Math.round((completedCount / totalLessons) * 100),
+            nextLesson: nextLesson ? { _id: nextLesson._id, title: nextLesson.title } : null,
+          };
+        })
+    );
 
     return res.status(200).json(myCourses);
   } catch (error) {

@@ -5,6 +5,7 @@ import { listCourses, deleteCourse, getCourseStudents } from '../../api/courses'
 import { getCategoryMeta } from '../../utils/courseVisuals';
 import ProgressRing from '../../components/ProgressRing';
 import CreateCourseDrawer from '../../components/CreateCourseDrawer';
+import DoodleArrow from '../../components/DoodleArrow';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -23,7 +24,7 @@ function initials(name = '') {
     .toUpperCase();
 }
 
-export default function AdminDashboard() {
+export default function TeacherDashboard() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
@@ -74,6 +75,7 @@ export default function AdminDashboard() {
         title: course.title,
         description: course.description,
         category: course.category || 'General',
+        thumbnailUrl: course.thumbnailUrl,
         lessonCount: course.lessons.length,
         totalDuration: course.lessons.reduce((sum, l) => sum + (l.duration || 0), 0),
         createdAt: course.createdAt,
@@ -124,59 +126,57 @@ export default function AdminDashboard() {
   }, [courses, search, filter]);
 
   if (loading) {
-    return <div className="p-10 text-center text-slate-500">Loading courses...</div>;
+    return <div className="p-10 text-center text-neutral-500">Loading courses...</div>;
   }
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/60 bg-white/70 p-8 shadow-sm backdrop-blur-md">
-        <div className="pointer-events-none absolute -left-10 -top-16 h-56 w-56 animate-pulse rounded-full bg-indigo-300/30 blur-3xl" />
-        <div className="pointer-events-none absolute -right-10 -bottom-16 h-56 w-56 animate-pulse rounded-full bg-cyan-300/30 blur-3xl [animation-delay:1s]" />
-        <div className="pointer-events-none absolute right-1/3 top-0 h-40 w-40 animate-pulse rounded-full bg-fuchsia-300/20 blur-3xl [animation-delay:0.5s]" />
+      <div className="relative overflow-hidden rounded-3xl border-2 border-neutral-900 bg-white p-8 shadow-[6px_6px_0_0_#14110F]">
+        <DoodleArrow className="pointer-events-none absolute -right-4 -top-4 hidden h-20 w-28 rotate-6 text-neutral-900/15 md:block" />
 
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-              Course Command Center <Sparkles className="h-6 w-6 text-fuchsia-500" />
+            <h1 className="flex items-center gap-2 text-3xl font-bold text-neutral-900">
+              Teacher Dashboard <Sparkles className="h-6 w-6 text-pink-500" />
             </h1>
-            <p className="mt-1 text-slate-500">Manage the courses available on Skillify.</p>
+            <p className="mt-1 text-neutral-500">Manage the courses available on Skillify.</p>
           </div>
           <button
             onClick={() => setDrawerOpen(true)}
-            className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:opacity-90"
+            className="flex items-center gap-1.5 rounded-full bg-neutral-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-neutral-800"
           >
             <Plus className="h-4 w-4" />
-            New Course
+            Add Course
           </button>
         </div>
 
         <div className="relative mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="flex items-center gap-3 rounded-2xl border border-white/60 bg-white/80 p-4 shadow-sm">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
+          <div className="flex items-center gap-3 rounded-2xl border-2 border-neutral-900 bg-indigo-100 p-4">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500 text-white">
               <BookOpen className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-xs font-medium text-slate-500">Total Courses</p>
-              <p className="text-xl font-bold text-slate-900">{stats.totalCourses}</p>
+              <p className="text-xs font-semibold text-neutral-600">Total Courses</p>
+              <p className="text-xl font-bold text-neutral-900">{stats.totalCourses}</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 rounded-2xl border border-white/60 bg-white/80 p-4 shadow-sm">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-100 text-cyan-600">
+          <div className="flex items-center gap-3 rounded-2xl border-2 border-neutral-900 bg-amber-100 p-4">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-400 text-neutral-900">
               <Users className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-xs font-medium text-slate-500">Active Learners</p>
-              <p className="text-xl font-bold text-slate-900">{stats.activeLearners}</p>
+              <p className="text-xs font-semibold text-neutral-600">Active Learners</p>
+              <p className="text-xl font-bold text-neutral-900">{stats.activeLearners}</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 rounded-2xl border border-white/60 bg-white/80 p-4 shadow-sm">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-fuchsia-100 text-fuchsia-600">
+          <div className="flex items-center gap-3 rounded-2xl border-2 border-neutral-900 bg-pink-100 p-4">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-pink-400 text-white">
               <TrendingUp className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-xs font-medium text-slate-500">Avg. Completion</p>
-              <p className="text-xl font-bold text-slate-900">{stats.completionRate}%</p>
+              <p className="text-xs font-semibold text-neutral-600">Avg. Completion</p>
+              <p className="text-xl font-bold text-neutral-900">{stats.completionRate}%</p>
             </div>
           </div>
         </div>
@@ -185,23 +185,21 @@ export default function AdminDashboard() {
       {/* Search + filters */}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search courses..."
-            className="w-full rounded-xl border border-slate-200 bg-white/80 py-2 pl-9 pr-3 text-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="w-full rounded-full border-2 border-neutral-900 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
           />
         </div>
-        <div className="inline-flex items-center gap-1 rounded-full border border-white/60 bg-white/70 p-1 shadow-sm backdrop-blur-md">
+        <div className="inline-flex items-center gap-1 rounded-full border-2 border-neutral-900 bg-white p-1">
           {FILTERS.map((f) => (
             <button
               key={f.value}
               onClick={() => setFilter(f.value)}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
-                filter === f.value
-                  ? 'bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white shadow'
-                  : 'text-slate-600 hover:text-slate-900'
+              className={`rounded-full px-3.5 py-1.5 text-sm font-bold transition ${
+                filter === f.value ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'
               }`}
             >
               {f.label}
@@ -211,14 +209,14 @@ export default function AdminDashboard() {
       </div>
 
       {courses.length === 0 ? (
-        <div className="mt-8 rounded-2xl border-2 border-dashed border-indigo-200 bg-white/70 p-10 text-center">
-          <BookOpen className="mx-auto h-10 w-10 text-indigo-300" />
-          <p className="mt-3 text-sm text-slate-500">No courses yet. Create your first one.</p>
+        <div className="mt-8 rounded-2xl border-2 border-dashed border-neutral-300 bg-white p-10 text-center">
+          <BookOpen className="mx-auto h-10 w-10 text-neutral-300" />
+          <p className="mt-3 text-sm text-neutral-500">No courses yet. Create your first one.</p>
         </div>
       ) : filteredCourses.length === 0 ? (
-        <div className="mt-8 rounded-2xl border-2 border-dashed border-indigo-200 bg-white/70 p-10 text-center">
-          <Search className="mx-auto h-10 w-10 text-indigo-300" />
-          <p className="mt-3 text-sm text-slate-500">No courses match your search.</p>
+        <div className="mt-8 rounded-2xl border-2 border-dashed border-neutral-300 bg-white p-10 text-center">
+          <Search className="mx-auto h-10 w-10 text-neutral-300" />
+          <p className="mt-3 text-sm text-neutral-500">No courses match your search.</p>
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -232,45 +230,53 @@ export default function AdminDashboard() {
             return (
               <div
                 key={course._id}
-                className="group overflow-hidden rounded-2xl border border-white/60 bg-white/80 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                className="overflow-hidden rounded-2xl border-2 border-neutral-900 bg-white shadow-[4px_4px_0_0_#14110F] transition-all duration-200 hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#14110F]"
               >
-                <div className={`h-1.5 w-full bg-gradient-to-r ${colors.bar}`} />
+                <div className={`h-1.5 w-full ${colors.bar}`} />
                 <div className="p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${colors.iconBadge}`}>
-                        <Icon className="h-5 w-5" />
-                      </span>
+                      {course.thumbnailUrl ? (
+                        <img
+                          src={course.thumbnailUrl}
+                          alt=""
+                          className="h-10 w-10 shrink-0 rounded-xl border-2 border-neutral-900 object-cover"
+                        />
+                      ) : (
+                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${colors.iconBadge}`}>
+                          <Icon className="h-5 w-5" />
+                        </span>
+                      )}
                       <div className="min-w-0">
                         <Link
-                          to={`/admin/courses/${course._id}`}
-                          className="font-semibold text-slate-900 hover:text-indigo-600"
+                          to={`/teacher/courses/${course._id}`}
+                          className="font-bold text-neutral-900 hover:underline"
                         >
                           {course.title}
                         </Link>
-                        <p className="mt-0.5 line-clamp-1 text-sm text-slate-500">{course.description}</p>
+                        <p className="mt-0.5 line-clamp-1 text-sm text-neutral-500">{course.description}</p>
                       </div>
                     </div>
-                    <ProgressRing percentage={course.avgPercentage} size={48} strokeWidth={4} colorClass={colors.ring}>
-                      <span className="text-[10px] font-bold text-slate-700">{course.avgPercentage}%</span>
+                    <ProgressRing percentage={course.avgPercentage} size={48} strokeWidth={4} colorClass={colors.ring} trackClass="text-neutral-100">
+                      <span className="text-[10px] font-bold text-neutral-700">{course.avgPercentage}%</span>
                     </ProgressRing>
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${colors.badge}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${colors.badge}`}>
                       {emoji} {course.category}
                     </span>
                     {isPopular && (
-                      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-600">
+                      <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-bold text-orange-700">
                         🔥 Popular
                       </span>
                     )}
                     {isNew && (
-                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">
                         🌱 New
                       </span>
                     )}
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">
+                    <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-semibold text-neutral-500">
                       {course.lessonCount} lessons
                     </span>
                   </div>
@@ -278,7 +284,7 @@ export default function AdminDashboard() {
                   <div className="mt-4 flex items-center justify-between">
                     <div className="flex items-center">
                       {visibleAvatars.length === 0 ? (
-                        <span className="text-xs text-slate-400">No students yet</span>
+                        <span className="text-xs text-neutral-400">No students yet</span>
                       ) : (
                         <div className="flex items-center -space-x-2">
                           {visibleAvatars.map((s) => (
@@ -291,7 +297,7 @@ export default function AdminDashboard() {
                             </span>
                           ))}
                           {overflow > 0 && (
-                            <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-slate-300 text-[10px] font-bold text-slate-700">
+                            <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-neutral-300 text-[10px] font-bold text-neutral-700">
                               +{overflow}
                             </span>
                           )}
@@ -300,16 +306,16 @@ export default function AdminDashboard() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Link
-                        to={`/admin/courses/${course._id}`}
-                        className="flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-sm text-indigo-700 transition hover:bg-indigo-100"
+                        to={`/teacher/courses/${course._id}`}
+                        className="flex items-center gap-1.5 rounded-full border-2 border-neutral-900 px-3 py-1.5 text-sm font-semibold text-neutral-900 transition hover:bg-neutral-900 hover:text-white"
                       >
                         <Users className="h-4 w-4" />
-                        Progress
+                        Course Progress
                       </Link>
                       <button
                         onClick={() => handleDelete(course._id, course.title)}
                         disabled={deletingId === course._id}
-                        className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                        className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-orange-600 transition hover:bg-orange-50 disabled:opacity-50"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

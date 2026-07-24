@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { CheckCircle2, Circle, FileText, Lock } from 'lucide-react';
+import { CheckCircle2, Circle, FileText, Lock, PlayCircle } from 'lucide-react';
 import { getCourse, enrollInCourse } from '../../api/courses';
 import { getCourseProgress, completeLesson } from '../../api/progress';
 import { getYoutubeEmbedUrl } from '../../utils/youtube';
@@ -19,11 +19,11 @@ export default function CourseViewer() {
   const loadCourse = async () => {
     const courseData = await getCourse(id);
     setCourse(courseData);
+    setActiveLessonId((current) => current ?? courseData.lessons[0]?._id);
 
     if (courseData.hasFullAccess) {
       const progress = await getCourseProgress(id);
       setCompletedLessons(progress.completedLessons.map(String));
-      setActiveLessonId((current) => current ?? courseData.lessons[0]?._id);
     }
   };
 
@@ -77,53 +77,56 @@ export default function CourseViewer() {
   };
 
   if (loading) {
-    return <div className="p-10 text-center text-slate-500">Loading course...</div>;
+    return <div className="p-10 text-center text-neutral-500">Loading course...</div>;
   }
   if (!course) {
-    return <div className="p-10 text-center text-slate-500">Course not found.</div>;
-  }
-
-  if (!course.hasFullAccess) {
-    return (
-      <div className="mx-auto max-w-lg px-6 py-16 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-500">
-          <Lock className="h-8 w-8" />
-        </div>
-        <h1 className="mt-4 text-xl font-bold text-slate-900">{course.title}</h1>
-        <p className="mt-2 text-sm text-slate-500">{course.description}</p>
-        <p className="mt-1 text-xs text-slate-400">{course.lessons.length} lessons</p>
-        <button
-          onClick={handleEnroll}
-          disabled={enrolling}
-          className="mt-6 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:opacity-90 disabled:opacity-60"
-        >
-          {enrolling ? 'Enrolling...' : 'Enroll to unlock this course 🔓'}
-        </button>
-        <p className="mt-4 text-sm">
-          <Link to="/" className="text-indigo-600 hover:underline">
-            &larr; Back to all courses
-          </Link>
-        </p>
-      </div>
-    );
+    return <div className="p-10 text-center text-neutral-500">Course not found.</div>;
   }
 
   const embedUrl = getYoutubeEmbedUrl(activeLesson?.youtubeUrl);
+  const activeLessonLocked = activeLesson && !activeLesson.youtubeUrl;
 
   return (
     <div className="flex flex-col lg:flex-row">
       {/* Main content: video + resources */}
       <div className="flex-1 px-6 py-8">
-        <Link to="/my-courses" className="text-sm text-indigo-600 hover:underline">
-          &larr; My Courses
+        <Link to="/" className="text-sm font-semibold text-neutral-900 underline decoration-amber-400 decoration-4 underline-offset-4">
+          &larr; All Courses
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">{course.title}</h1>
-        <ProgressBar percentage={percentage} className="mt-3 max-w-md" />
+        <h1 className="mt-2 text-2xl font-bold text-neutral-900">{course.title}</h1>
+        {course.hasFullAccess ? (
+          <ProgressBar percentage={percentage} className="mt-3 max-w-md" />
+        ) : (
+          <p className="mt-2 text-sm text-neutral-500">{course.description}</p>
+        )}
+
+        {!course.hasFullAccess && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-neutral-900 bg-amber-100 px-5 py-4">
+            <div>
+              <p className="font-bold text-neutral-900">Unlock all {course.lessons.length} lessons</p>
+              <p className="text-sm text-neutral-700">
+                Enroll for free to track progress and access every lesson.
+              </p>
+            </div>
+            <button
+              onClick={handleEnroll}
+              disabled={enrolling}
+              className="shrink-0 rounded-full bg-neutral-900 px-5 py-2 text-sm font-bold text-white transition hover:bg-neutral-800 disabled:opacity-60"
+            >
+              {enrolling ? 'Enrolling...' : 'Enroll Now 🔓'}
+            </button>
+          </div>
+        )}
 
         {activeLesson ? (
           <div className="mt-6">
-            <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-sm">
-              {embedUrl ? (
+            <div className="aspect-video w-full overflow-hidden rounded-2xl border-2 border-neutral-900 bg-black">
+              {activeLessonLocked ? (
+                <div className="flex h-full flex-col items-center justify-center gap-2 text-neutral-400">
+                  <Lock className="h-8 w-8" />
+                  <p className="text-sm">Enroll to unlock this lesson</p>
+                </div>
+              ) : embedUrl ? (
                 <iframe
                   key={activeLesson._id}
                   src={embedUrl}
@@ -133,22 +136,24 @@ export default function CourseViewer() {
                   allowFullScreen
                 />
               ) : (
-                <div className="flex h-full items-center justify-center text-sm text-slate-400">
+                <div className="flex h-full items-center justify-center text-sm text-neutral-400">
                   Invalid video URL
                 </div>
               )}
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold text-slate-900">{activeLesson.title}</h2>
-              <button
-                onClick={handleMarkComplete}
-                disabled={marking || completedLessons.includes(activeLesson._id)}
-                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
-              >
-                <CheckCircle2 className="h-4 w-4" />
-                {completedLessons.includes(activeLesson._id) ? 'Completed 🎉' : 'Mark as complete'}
-              </button>
+              <h2 className="text-lg font-bold text-neutral-900">{activeLesson.title}</h2>
+              {course.hasFullAccess && (
+                <button
+                  onClick={handleMarkComplete}
+                  disabled={marking || completedLessons.includes(activeLesson._id)}
+                  className="flex items-center gap-1.5 rounded-full bg-neutral-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-neutral-800 disabled:opacity-50"
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  {completedLessons.includes(activeLesson._id) ? 'Completed 🎉' : 'Mark as complete'}
+                </button>
+              )}
             </div>
 
             {activeLesson.pdfUrl && (
@@ -156,41 +161,55 @@ export default function CourseViewer() {
                 href={activeLesson.pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 flex w-fit items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-2 text-sm text-slate-700 transition hover:border-indigo-300"
+                className="mt-4 flex w-fit items-center gap-2 rounded-xl border-2 border-neutral-900 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50"
               >
-                <FileText className="h-4 w-4 text-indigo-600" />
+                <FileText className="h-4 w-4 text-neutral-900" />
                 Download resource (PDF)
               </a>
             )}
           </div>
         ) : (
-          <p className="mt-6 text-sm text-slate-500">This course has no lessons yet.</p>
+          <p className="mt-6 text-sm text-neutral-500">This course has no lessons yet.</p>
         )}
       </div>
 
       {/* Sidebar: lesson list */}
-      <aside className="w-full shrink-0 border-t border-indigo-100 bg-white/70 lg:w-80 lg:border-l lg:border-t-0">
-        <h3 className="px-5 py-4 text-sm font-semibold text-slate-900">Course Content 📖</h3>
-        <ul className="divide-y divide-slate-100">
+      <aside className="w-full shrink-0 border-t-2 border-neutral-900 bg-white lg:w-80 lg:border-l-2 lg:border-t-0">
+        <h3 className="px-5 py-4 text-sm font-bold text-neutral-900">Course Content 📖</h3>
+        <ul className="divide-y-2 divide-neutral-900">
           {course.lessons.map((lesson, index) => {
             const isDone = completedLessons.includes(lesson._id);
             const isActive = lesson._id === activeLessonId;
+            const isLocked = !course.hasFullAccess && !lesson.isPreview;
+
             return (
               <li key={lesson._id}>
                 <button
-                  onClick={() => setActiveLessonId(lesson._id)}
+                  onClick={() => !isLocked && setActiveLessonId(lesson._id)}
+                  disabled={isLocked}
                   className={`flex w-full items-start gap-3 px-5 py-3 text-left text-sm transition ${
-                    isActive ? 'bg-indigo-50' : 'hover:bg-slate-50'
+                    isLocked
+                      ? 'cursor-not-allowed opacity-50'
+                      : isActive
+                        ? 'bg-amber-100'
+                        : 'hover:bg-neutral-50'
                   }`}
                 >
-                  {isDone ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-500" />
+                  {isLocked ? (
+                    <Lock className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
+                  ) : isDone ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
                   ) : (
-                    <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />
+                    <Circle className="mt-0.5 h-4 w-4 shrink-0 text-neutral-300" />
                   )}
-                  <span className={isActive ? 'font-semibold text-indigo-700' : 'text-slate-700'}>
+                  <span className={isActive ? 'font-bold text-neutral-900' : 'font-medium text-neutral-700'}>
                     {index + 1}. {lesson.title}
-                    <span className="ml-1.5 text-xs text-slate-400">({lesson.duration}m)</span>
+                    <span className="ml-1.5 text-xs text-neutral-400">({lesson.duration}m)</span>
+                    {lesson.isPreview && !course.hasFullAccess && (
+                      <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                        <PlayCircle className="h-2.5 w-2.5" /> Preview
+                      </span>
+                    )}
                   </span>
                 </button>
               </li>

@@ -16,38 +16,38 @@ export default function CourseDetail() {
   }, [id]);
 
   if (loading) {
-    return <div className="p-10 text-center text-slate-500">Loading...</div>;
+    return <div className="p-10 text-center text-neutral-500">Loading...</div>;
   }
   if (!data) {
-    return <div className="p-10 text-center text-slate-500">Course not found.</div>;
+    return <div className="p-10 text-center text-neutral-500">Course not found.</div>;
   }
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-10">
-      <Link to="/admin" className="text-sm text-indigo-600 hover:underline">
+      <Link to="/teacher" className="text-sm font-semibold text-neutral-900 underline decoration-amber-400 decoration-4 underline-offset-4">
         &larr; Back to courses
       </Link>
-      <h1 className="mt-2 text-2xl font-bold text-slate-900">{data.course.title}</h1>
-      <p className="mt-1 text-slate-500">Student enrollment &amp; progress.</p>
+      <h1 className="mt-2 text-3xl font-bold text-neutral-900">{data.course.title}</h1>
+      <p className="mt-1 text-neutral-500">Student enrollment &amp; progress.</p>
 
       {data.students.length === 0 ? (
-        <div className="mt-8 rounded-2xl border-2 border-dashed border-indigo-200 bg-white/70 p-10 text-center">
-          <Users className="mx-auto h-10 w-10 text-indigo-300" />
-          <p className="mt-3 text-sm text-slate-500">No students enrolled yet.</p>
+        <div className="mt-8 rounded-2xl border-2 border-dashed border-neutral-300 bg-white p-10 text-center">
+          <Users className="mx-auto h-10 w-10 text-neutral-300" />
+          <p className="mt-3 text-sm text-neutral-500">No students enrolled yet.</p>
         </div>
       ) : (
         <div className="mt-8 space-y-3">
           {data.students.map(({ student, completedCount, totalLessons, percentage }) => (
             <div
               key={student._id}
-              className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
+              className="rounded-2xl border-2 border-neutral-900 bg-white p-5 shadow-[4px_4px_0_0_#14110F]"
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="font-medium text-slate-900">{student.name}</p>
-                  <p className="text-xs text-slate-400">{student.email}</p>
+                  <p className="font-bold text-neutral-900">{student.name}</p>
+                  <p className="text-xs text-neutral-400">{student.email}</p>
                 </div>
-                <span className="rounded-full bg-slate-50 px-2 py-1 text-xs text-slate-500">
+                <span className="rounded-full bg-neutral-100 px-2 py-1 text-xs font-semibold text-neutral-600">
                   {completedCount}/{totalLessons} lessons
                 </span>
               </div>

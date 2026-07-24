@@ -8,6 +8,7 @@ const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const courseRoutes = require('./routes/courseRoutes');
 const progressRoutes = require('./routes/progressRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
 
 // Register all Mongoose models up front so cross-model `ref` populate calls
 // (e.g. User.enrolledCourses -> Course) work regardless of require order.
@@ -32,6 +33,7 @@ app.use(
 app.use('/api/auth', authRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/progress', progressRoutes);
+app.use('/api/uploads', uploadRoutes);
 // Phase 4 will add: app.use('/api/messages', ...) alongside Socket.io
 
 app.get('/api/health', (req, res) => res.status(200).json({ status: 'ok' }));

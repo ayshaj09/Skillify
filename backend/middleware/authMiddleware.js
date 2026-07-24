@@ -32,14 +32,14 @@ const protect = async (req, res, next) => {
 };
 
 /**
- * Restricts a route to users with role === 'admin'.
+ * Restricts a route to users with role === 'teacher'.
  * Must be used AFTER `protect` so req.user is populated.
  */
-const adminOnly = (req, res, next) => {
-  if (req.user && req.user.role === 'admin') {
+const teacherOnly = (req, res, next) => {
+  if (req.user && req.user.role === 'teacher') {
     return next();
   }
-  return res.status(403).json({ message: 'Access denied: admin privileges required' });
+  return res.status(403).json({ message: 'Access denied: teacher privileges required' });
 };
 
-module.exports = { protect, adminOnly };
+module.exports = { protect, teacherOnly };

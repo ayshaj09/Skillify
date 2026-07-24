@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { CATEGORIES, getCategoryMeta } from '../../utils/courseVisuals';
 import { WEEKLY_GOAL, getWeeklyCompletionCount, getLastCourse } from '../../utils/streak';
 import ProgressRing from '../../components/ProgressRing';
-import SectionToggle from '../../components/SectionToggle';
+import DoodleArrow from '../../components/DoodleArrow';
 
 export default function Home() {
   const { user } = useAuth();
@@ -49,35 +49,34 @@ export default function Home() {
   }, [courses, activeCategory]);
 
   if (loading) {
-    return <div className="p-10 text-center text-slate-500">Loading courses...</div>;
+    return <div className="p-10 text-center text-neutral-500">Loading courses...</div>;
   }
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-10">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/60 bg-gradient-to-br from-indigo-100 via-fuchsia-50 to-cyan-100 p-8 shadow-sm">
-        <div className="pointer-events-none absolute -left-12 -top-16 h-56 w-56 animate-pulse rounded-full bg-indigo-300/40 blur-3xl" />
-        <div className="pointer-events-none absolute -right-10 -bottom-20 h-64 w-64 animate-pulse rounded-full bg-cyan-300/40 blur-3xl [animation-delay:1s]" />
-        <div className="pointer-events-none absolute right-1/4 top-0 h-40 w-40 animate-pulse rounded-full bg-fuchsia-300/30 blur-3xl [animation-delay:0.5s]" />
+      <div className="relative overflow-hidden rounded-3xl border-2 border-neutral-900 bg-white p-8 shadow-[6px_6px_0_0_#14110F]">
+        <DoodleArrow className="pointer-events-none absolute -right-4 -top-2 hidden h-20 w-28 rotate-12 text-neutral-900/15 md:block" />
 
         <div className="relative">
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-3xl font-bold text-neutral-900">
             Welcome back, {user?.name?.split(' ')[0] || 'there'}! 🎉
           </h1>
-          <p className="mt-1 text-slate-600">Ready to pick up where you left off?</p>
+          <p className="mt-1 text-neutral-500">Ready to pick up where you left off?</p>
 
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {/* Weekly goal */}
-            <div className="flex items-center gap-4 rounded-2xl border border-white/60 bg-white/80 p-4 shadow-sm backdrop-blur-md">
+            <div className="flex items-center gap-4 rounded-2xl border-2 border-neutral-900 bg-pink-100 p-4">
               <ProgressRing
                 percentage={Math.min(100, (weeklyCount / WEEKLY_GOAL) * 100)}
-                colorClass="text-fuchsia-500"
+                colorClass="text-pink-500"
+                trackClass="text-white"
               >
-                <Flame className="h-5 w-5 text-fuchsia-500" />
+                <Flame className="h-5 w-5 text-pink-500" />
               </ProgressRing>
               <div>
-                <p className="text-xs font-medium text-slate-500">This week's goal</p>
-                <p className="text-lg font-bold text-slate-900">
+                <p className="text-xs font-semibold text-neutral-600">This week's goal</p>
+                <p className="text-lg font-bold text-neutral-900">
                   {weeklyCount}/{WEEKLY_GOAL} lessons
                 </p>
               </div>
@@ -87,22 +86,22 @@ export default function Home() {
             {lastCourse ? (
               <button
                 onClick={() => navigate(`/courses/${lastCourse.courseId}`)}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-white/60 bg-white/80 p-4 text-left shadow-sm backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-md"
+                className="flex items-center justify-between gap-3 rounded-2xl border-2 border-neutral-900 bg-amber-100 p-4 text-left transition hover:-translate-y-0.5"
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-slate-500">Continue learning</p>
-                  <p className="truncate font-semibold text-slate-900">{lastCourse.courseTitle}</p>
+                  <p className="text-xs font-semibold text-neutral-600">Continue learning</p>
+                  <p className="truncate font-bold text-neutral-900">{lastCourse.courseTitle}</p>
                   {lastCourse.lessonTitle && (
-                    <p className="truncate text-xs text-slate-500">{lastCourse.lessonTitle}</p>
+                    <p className="truncate text-xs text-neutral-500">{lastCourse.lessonTitle}</p>
                   )}
                 </div>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white shadow-sm">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-neutral-900 bg-neutral-900 text-white">
                   <PlayCircle className="h-5 w-5" />
                 </span>
               </button>
             ) : (
-              <div className="flex items-center gap-3 rounded-2xl border border-dashed border-white/60 bg-white/60 p-4 text-slate-500 shadow-sm">
-                <Compass className="h-6 w-6 text-indigo-400" />
+              <div className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-neutral-300 bg-neutral-50 p-4 text-neutral-500">
+                <Compass className="h-6 w-6 text-neutral-400" />
                 <p className="text-sm">Enroll in a course below to get started!</p>
               </div>
             )}
@@ -110,19 +109,15 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <SectionToggle />
-      </div>
-
       {/* Category chips */}
       {availableCategories.length > 0 && (
         <div className="mt-6 flex flex-wrap gap-2">
           <button
             onClick={() => setActiveCategory('All')}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
+            className={`rounded-full border-2 border-neutral-900 px-3.5 py-1.5 text-sm font-bold transition ${
               activeCategory === 'All'
-                ? 'bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white shadow'
-                : 'bg-white/70 text-slate-600 hover:text-slate-900'
+                ? 'bg-neutral-900 text-white'
+                : 'bg-white text-neutral-700 hover:bg-neutral-100'
             }`}
           >
             All
@@ -131,10 +126,10 @@ export default function Home() {
             <button
               key={value}
               onClick={() => setActiveCategory(value)}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
+              className={`rounded-full border-2 border-neutral-900 px-3.5 py-1.5 text-sm font-bold transition ${
                 activeCategory === value
-                  ? 'bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white shadow'
-                  : 'bg-white/70 text-slate-600 hover:text-slate-900'
+                  ? 'bg-neutral-900 text-white'
+                  : 'bg-white text-neutral-700 hover:bg-neutral-100'
               }`}
             >
               {emoji} {value}
@@ -144,13 +139,15 @@ export default function Home() {
       )}
 
       {error && (
-        <div className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</div>
+        <div className="mt-4 rounded-xl border-2 border-neutral-900 bg-orange-100 px-3 py-2 text-sm font-medium text-orange-900">
+          {error}
+        </div>
       )}
 
       {filteredCourses.length === 0 ? (
-        <div className="mt-8 rounded-2xl border-2 border-dashed border-indigo-200 bg-white/70 p-10 text-center">
+        <div className="mt-8 rounded-2xl border-2 border-dashed border-neutral-300 bg-white p-10 text-center">
           <span className="text-4xl">🎨</span>
-          <p className="mt-3 text-sm text-slate-500">No courses to show here yet.</p>
+          <p className="mt-3 text-sm text-neutral-500">No courses to show here yet.</p>
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -159,38 +156,49 @@ export default function Home() {
             return (
               <div
                 key={course._id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/80 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+                onClick={() => navigate(`/courses/${course._id}`)}
+                className="flex cursor-pointer flex-col overflow-hidden rounded-2xl border-2 border-neutral-900 bg-white shadow-[4px_4px_0_0_#14110F] transition-all duration-200 hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#14110F]"
               >
-                <div className={`flex h-28 items-center justify-center bg-gradient-to-br ${colors.banner}`}>
-                  <Icon className={`h-10 w-10 ${colors.ring}`} />
-                </div>
+                {course.thumbnailUrl ? (
+                  <img src={course.thumbnailUrl} alt="" className="h-28 w-full border-b-2 border-neutral-900 object-cover" />
+                ) : (
+                  <div className={`flex h-28 items-center justify-center border-b-2 border-neutral-900 ${colors.banner}`}>
+                    <Icon className="h-10 w-10 text-white" />
+                  </div>
+                )}
                 <div className="flex flex-1 flex-col p-5">
-                  <span className={`w-fit rounded-full px-2 py-0.5 text-xs font-semibold ${colors.badge}`}>
+                  <span className={`w-fit rounded-full px-2 py-0.5 text-xs font-bold ${colors.badge}`}>
                     {emoji} {course.category || 'General'}
                   </span>
-                  <h2 className="mt-2 text-base font-semibold text-slate-900">{course.title}</h2>
-                  <p className="mt-1 line-clamp-2 flex-1 text-sm text-slate-500">{course.description}</p>
+                  <h2 className="mt-2 text-base font-bold text-neutral-900">{course.title}</h2>
+                  <p className="mt-1 line-clamp-2 flex-1 text-sm text-neutral-500">{course.description}</p>
                   <div className="mt-3 flex items-center gap-2 text-xs">
-                    <span className="flex items-center gap-1 rounded-full bg-slate-50 px-2 py-1 font-medium text-slate-500">
+                    <span className="flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-1 font-semibold text-neutral-600">
                       <PlayCircle className="h-3.5 w-3.5" /> {course.lessonCount} lessons
                     </span>
-                    <span className="flex items-center gap-1 rounded-full bg-slate-50 px-2 py-1 font-medium text-slate-500">
+                    <span className="flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-1 font-semibold text-neutral-600">
                       <Clock className="h-3.5 w-3.5" /> {course.totalDuration} min
                     </span>
                   </div>
 
                   {course.isEnrolled ? (
                     <button
-                      onClick={() => navigate(`/courses/${course._id}`)}
-                      className="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/courses/${course._id}`);
+                      }}
+                      className="mt-4 flex items-center justify-center gap-1.5 rounded-full bg-neutral-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-neutral-800"
                     >
                       <CheckCircle2 className="h-4 w-4" /> Continue
                     </button>
                   ) : (
                     <button
-                      onClick={() => handleEnroll(course._id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleEnroll(course._id);
+                      }}
                       disabled={enrollingId === course._id}
-                      className="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:opacity-90 disabled:opacity-60"
+                      className="mt-4 flex items-center justify-center gap-1.5 rounded-full bg-neutral-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-neutral-800 disabled:opacity-60"
                     >
                       {enrollingId === course._id ? 'Enrolling...' : (
                         <>

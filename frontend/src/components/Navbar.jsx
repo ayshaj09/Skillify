@@ -12,22 +12,22 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="flex items-center justify-between border-b border-indigo-100 bg-white/80 px-6 py-4 backdrop-blur-sm">
-      <Link to="/" className="flex items-center gap-2 text-lg font-bold text-slate-900">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400 text-white shadow-sm">
+    <nav className="flex items-center justify-between border-b-2 border-neutral-900 bg-[#fbf6ec] px-6 py-4">
+      <Link to="/" className="flex items-center gap-2 text-lg font-bold text-neutral-900">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-900 text-white">
           <GraduationCap className="h-5 w-5" />
         </span>
-        Skillify <span aria-hidden>✨</span>
+        Skillify
       </Link>
 
       {user && (
         <div className="flex items-center gap-4">
-          <span className="rounded-full bg-violet-50 px-3 py-1.5 text-sm text-violet-800">
-            {user.name} <span className="text-violet-500">({user.role})</span>
+          <span className="rounded-full border-2 border-neutral-900 bg-amber-300 px-3 py-1.5 text-sm font-semibold text-neutral-900">
+            {user.name} <span className="text-neutral-700">({user.role})</span>
           </span>
           <button
             onClick={handleLogout}
-            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-rose-50 hover:text-rose-600"
+            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-900 hover:text-white"
           >
             <LogOut className="h-4 w-4" />
             Logout

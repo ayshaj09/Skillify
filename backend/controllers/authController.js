@@ -17,13 +17,13 @@ const registerUser = async (req, res) => {
       return res.status(409).json({ message: 'An account with this email already exists' });
     }
 
-    // Only allow 'admin' role to be set explicitly if you trust the caller
-    // (e.g. seed script / already-authenticated admin). Public signups default to 'student'.
+    // Public sign-up: the client-chosen role ('student' or 'teacher') is honored
+    // as-is. Teacher accounts get full course-management rights platform-wide.
     const user = await User.create({
       name,
       email,
       password,
-      role: role === 'admin' ? 'admin' : 'student',
+      role: role === 'teacher' ? 'teacher' : 'student',
     });
 
     generateToken(res, user._id);

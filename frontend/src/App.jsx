@@ -3,18 +3,20 @@ import ProtectedRoute from './components/ProtectedRoute';
 import DashboardLayout from './components/DashboardLayout';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import LandingPage from './pages/LandingPage';
 import Home from './pages/student/Home';
 import MyCourses from './pages/student/MyCourses';
 import CourseViewer from './pages/student/CourseViewer';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import CreateCourse from './pages/admin/CreateCourse';
-import CourseDetail from './pages/admin/CourseDetail';
+import TeacherDashboard from './pages/teacher/TeacherDashboard';
+import CreateCourse from './pages/teacher/CreateCourse';
+import CourseDetail from './pages/teacher/CourseDetail';
 import { useAuth } from './context/AuthContext';
 
 function RootRedirect() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  if (user?.role === 'admin') return <Navigate to="/admin" replace />;
+  if (!user) return <LandingPage />;
+  if (user.role === 'teacher') return <Navigate to="/teacher" replace />;
   return <Navigate to="/home" replace />;
 }
 
@@ -35,12 +37,12 @@ export default function App() {
         </Route>
       </Route>
 
-      {/* Admin area */}
-      <Route element={<ProtectedRoute role="admin" />}>
+      {/* Teacher area */}
+      <Route element={<ProtectedRoute role="teacher" />}>
         <Route element={<DashboardLayout />}>
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/courses/new" element={<CreateCourse />} />
-          <Route path="/admin/courses/:id" element={<CourseDetail />} />
+          <Route path="/teacher" element={<TeacherDashboard />} />
+          <Route path="/teacher/courses/new" element={<CreateCourse />} />
+          <Route path="/teacher/courses/:id" element={<CourseDetail />} />
         </Route>
       </Route>
 

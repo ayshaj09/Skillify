@@ -1,6 +1,7 @@
 const express = require('express');
 const {
   getCourses,
+  getPublicCourses,
   getCourseById,
   createCourse,
   updateCourse,
@@ -8,18 +9,21 @@ const {
   enrollInCourse,
   getCourseStudentsProgress,
 } = require('../controllers/courseController');
-const { protect, adminOnly } = require('../middleware/authMiddleware');
+const { protect, teacherOnly } = require('../middleware/authMiddleware');
 
 const router = express.Router();
+
+// Public marketing endpoint — must be registered before the `protect` gate below.
+router.get('/public', getPublicCourses);
 
 router.use(protect);
 
 router.get('/', getCourses);
-router.post('/', adminOnly, createCourse);
+router.post('/', teacherOnly, createCourse);
 router.get('/:id', getCourseById);
-router.put('/:id', adminOnly, updateCourse);
-router.delete('/:id', adminOnly, deleteCourse);
+router.put('/:id', teacherOnly, updateCourse);
+router.delete('/:id', teacherOnly, deleteCourse);
 router.post('/:id/enroll', enrollInCourse);
-router.get('/:id/students', adminOnly, getCourseStudentsProgress);
+router.get('/:id/students', teacherOnly, getCourseStudentsProgress);
 
 module.exports = router;

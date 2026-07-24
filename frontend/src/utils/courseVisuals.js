@@ -2,62 +2,59 @@ import { Code2, Palette, Bot, Briefcase, Sparkles } from 'lucide-react';
 
 export const CATEGORIES = [
   { value: 'Web Dev', emoji: '🚀', icon: Code2, theme: 'indigo' },
-  { value: 'Design', emoji: '🎨', icon: Palette, theme: 'fuchsia' },
-  { value: 'AI & ML', emoji: '🤖', icon: Bot, theme: 'cyan' },
+  { value: 'Design', emoji: '🎨', icon: Palette, theme: 'pink' },
+  { value: 'AI & ML', emoji: '🤖', icon: Bot, theme: 'slate' },
   { value: 'Business', emoji: '💼', icon: Briefcase, theme: 'amber' },
-  { value: 'General', emoji: '✨', icon: Sparkles, theme: 'violet' },
+  { value: 'General', emoji: '✨', icon: Sparkles, theme: 'orange' },
 ];
 
+// Flat, high-contrast palette — no gradients. `bar`/`banner` are solid fills
+// (icon on top of them should always be white), `badge` is a soft tint pill.
 const THEMES = {
   indigo: {
-    badge: 'bg-indigo-100 text-indigo-700',
-    iconBadge: 'bg-indigo-100 text-indigo-600',
+    badge: 'bg-indigo-100 text-indigo-900',
+    iconBadge: 'bg-indigo-500 text-white',
     ring: 'text-indigo-500',
-    bar: 'from-indigo-400 to-indigo-600',
-    banner: 'from-indigo-200 via-indigo-100 to-white',
-    glow: 'bg-indigo-300/40',
+    bar: 'bg-indigo-500',
+    banner: 'bg-indigo-400',
+    picker: 'border-indigo-500 bg-indigo-50 text-indigo-900',
     dot: 'bg-indigo-500',
-    picker: 'border-indigo-400 bg-indigo-50 text-indigo-700',
   },
-  fuchsia: {
-    badge: 'bg-fuchsia-100 text-fuchsia-700',
-    iconBadge: 'bg-fuchsia-100 text-fuchsia-600',
-    ring: 'text-fuchsia-500',
-    bar: 'from-fuchsia-400 to-fuchsia-600',
-    banner: 'from-fuchsia-200 via-fuchsia-100 to-white',
-    glow: 'bg-fuchsia-300/40',
-    dot: 'bg-fuchsia-500',
-    picker: 'border-fuchsia-400 bg-fuchsia-50 text-fuchsia-700',
+  pink: {
+    badge: 'bg-pink-100 text-pink-900',
+    iconBadge: 'bg-pink-400 text-white',
+    ring: 'text-pink-500',
+    bar: 'bg-pink-400',
+    banner: 'bg-pink-300',
+    picker: 'border-pink-400 bg-pink-50 text-pink-900',
+    dot: 'bg-pink-400',
   },
-  cyan: {
-    badge: 'bg-cyan-100 text-cyan-700',
-    iconBadge: 'bg-cyan-100 text-cyan-600',
-    ring: 'text-cyan-500',
-    bar: 'from-cyan-400 to-cyan-600',
-    banner: 'from-cyan-200 via-cyan-100 to-white',
-    glow: 'bg-cyan-300/40',
-    dot: 'bg-cyan-500',
-    picker: 'border-cyan-400 bg-cyan-50 text-cyan-700',
+  slate: {
+    badge: 'bg-slate-200 text-slate-900',
+    iconBadge: 'bg-slate-900 text-white',
+    ring: 'text-slate-900',
+    bar: 'bg-slate-900',
+    banner: 'bg-slate-900',
+    picker: 'border-slate-900 bg-slate-100 text-slate-900',
+    dot: 'bg-slate-900',
   },
   amber: {
-    badge: 'bg-amber-100 text-amber-700',
-    iconBadge: 'bg-amber-100 text-amber-600',
+    badge: 'bg-amber-100 text-amber-900',
+    iconBadge: 'bg-amber-400 text-neutral-900',
     ring: 'text-amber-500',
-    bar: 'from-amber-400 to-amber-600',
-    banner: 'from-amber-200 via-amber-100 to-white',
-    glow: 'bg-amber-300/40',
-    dot: 'bg-amber-500',
-    picker: 'border-amber-400 bg-amber-50 text-amber-700',
+    bar: 'bg-amber-400',
+    banner: 'bg-amber-300',
+    picker: 'border-amber-400 bg-amber-50 text-amber-900',
+    dot: 'bg-amber-400',
   },
-  violet: {
-    badge: 'bg-violet-100 text-violet-700',
-    iconBadge: 'bg-violet-100 text-violet-600',
-    ring: 'text-violet-500',
-    bar: 'from-violet-400 to-violet-600',
-    banner: 'from-violet-200 via-violet-100 to-white',
-    glow: 'bg-violet-300/40',
-    dot: 'bg-violet-500',
-    picker: 'border-violet-400 bg-violet-50 text-violet-700',
+  orange: {
+    badge: 'bg-orange-100 text-orange-900',
+    iconBadge: 'bg-orange-500 text-white',
+    ring: 'text-orange-500',
+    bar: 'bg-orange-500',
+    banner: 'bg-orange-400',
+    picker: 'border-orange-500 bg-orange-50 text-orange-900',
+    dot: 'bg-orange-500',
   },
 };
 
@@ -67,7 +64,7 @@ export function getCategoryMeta(category) {
   return { ...base, colors: THEMES[base.theme] };
 }
 
-const CYCLE_THEMES = ['indigo', 'fuchsia', 'cyan', 'amber', 'violet'];
+const CYCLE_THEMES = ['indigo', 'pink', 'slate', 'amber', 'orange'];
 export function themeByIndex(index) {
   return THEMES[CYCLE_THEMES[index % CYCLE_THEMES.length]];
 }
