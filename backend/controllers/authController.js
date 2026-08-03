@@ -99,4 +99,40 @@ const getCurrentUser = async (req, res) => {
   }
 };
 
-module.exports = { registerUser, loginUser, logoutUser, getCurrentUser };
+// @desc    Save the post-signup onboarding questionnaire answers (skippable)
+// @route   PUT /api/auth/onboarding
+// @access  Private
+const updateOnboarding = async (req, res) => {
+  try {
+    const allowedFields =
+      req.user.role === 'teacher'
+        ? ['targetAgeRange', 'subjectExpertise', 'teachingStyle', 'experienceLevel']
+        : ['focusArea', 'goalLessonsPerWeek', 'skillLevel', 'learningStyle'];
+
+    const updates = { onboardingCompleted: true };
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updates[`preferences.${field}`] = req.body[field];
+      }
+    }
+
+    const user = await User.findByIdAndUpdate(req.user._id, { $set: updates }, { new: true });
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    return res.status(200).json({
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      preferences: user.preferences,
+      onboardingCompleted: user.onboardingCompleted,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Server error saving onboarding preferences', error: error.message });
+  }
+};
+
+module.exports = { registerUser, loginUser, logoutUser, getCurrentUser, updateOnboarding };

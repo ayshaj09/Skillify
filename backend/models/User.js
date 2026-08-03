@@ -33,6 +33,22 @@ const userSchema = new mongoose.Schema(
         ref: 'Course',
       },
     ],
+    preferences: {
+      // student onboarding
+      focusArea: { type: String, trim: true, default: '' },
+      goalLessonsPerWeek: { type: Number, default: null },
+      skillLevel: { type: String, trim: true, default: '' },
+      learningStyle: { type: String, trim: true, default: '' },
+      // teacher onboarding
+      targetAgeRange: { type: String, trim: true, default: '' },
+      subjectExpertise: { type: String, trim: true, default: '' },
+      teachingStyle: { type: String, trim: true, default: '' },
+      experienceLevel: { type: String, trim: true, default: '' },
+    },
+    onboardingCompleted: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

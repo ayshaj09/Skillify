@@ -13,8 +13,8 @@ export default function Navbar() {
 
   return (
     <nav className="flex items-center justify-between border-b-2 border-neutral-900 bg-[#fbf6ec] px-6 py-4">
-      <Link to="/" className="flex items-center gap-2 text-lg font-bold text-neutral-900">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-900 text-white">
+      <Link to="/welcome" className="flex items-center gap-2 text-lg font-bold text-neutral-900">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-neutral-900 bg-indigo-400 text-white">
           <GraduationCap className="h-5 w-5" />
         </span>
         Skillify

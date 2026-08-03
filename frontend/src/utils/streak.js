@@ -1,23 +1,28 @@
-const LESSON_LOG_KEY = 'skillify:lessonCompletions';
-const LAST_COURSE_KEY = 'skillify:lastCourse';
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_LOG_ENTRIES = 200;
 
 export const WEEKLY_GOAL = 5;
 
-export function recordLessonCompletion() {
+// Keys are namespaced per user id so one browser shared by multiple accounts
+// (or a fresh sign-up) never inherits another student's local progress data.
+const lessonLogKey = (userId) => `skillify:lessonCompletions:${userId}`;
+const lastCourseKey = (userId) => `skillify:lastCourse:${userId}`;
+
+export function recordLessonCompletion(userId) {
+  if (!userId) return;
   try {
-    const log = JSON.parse(localStorage.getItem(LESSON_LOG_KEY) || '[]');
+    const log = JSON.parse(localStorage.getItem(lessonLogKey(userId)) || '[]');
     log.push(Date.now());
-    localStorage.setItem(LESSON_LOG_KEY, JSON.stringify(log.slice(-MAX_LOG_ENTRIES)));
+    localStorage.setItem(lessonLogKey(userId), JSON.stringify(log.slice(-MAX_LOG_ENTRIES)));
   } catch {
     // localStorage unavailable — gamification is cosmetic, safe to skip
   }
 }
 
-export function getWeeklyCompletionCount() {
+export function getWeeklyCompletionCount(userId) {
+  if (!userId) return 0;
   try {
-    const log = JSON.parse(localStorage.getItem(LESSON_LOG_KEY) || '[]');
+    const log = JSON.parse(localStorage.getItem(lessonLogKey(userId)) || '[]');
     const cutoff = Date.now() - WEEK_MS;
     return log.filter((ts) => ts >= cutoff).length;
   } catch {
@@ -25,10 +30,11 @@ export function getWeeklyCompletionCount() {
   }
 }
 
-export function recordLastCourse({ courseId, courseTitle, lessonId, lessonTitle }) {
+export function recordLastCourse(userId, { courseId, courseTitle, lessonId, lessonTitle }) {
+  if (!userId) return;
   try {
     localStorage.setItem(
-      LAST_COURSE_KEY,
+      lastCourseKey(userId),
       JSON.stringify({ courseId, courseTitle, lessonId, lessonTitle })
     );
   } catch {
@@ -36,9 +42,10 @@ export function recordLastCourse({ courseId, courseTitle, lessonId, lessonTitle 
   }
 }
 
-export function getLastCourse() {
+export function getLastCourse(userId) {
+  if (!userId) return null;
   try {
-    return JSON.parse(localStorage.getItem(LAST_COURSE_KEY) || 'null');
+    return JSON.parse(localStorage.getItem(lastCourseKey(userId)) || 'null');
   } catch {
     return null;
   }

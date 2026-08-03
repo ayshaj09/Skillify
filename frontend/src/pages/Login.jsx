@@ -36,7 +36,7 @@ export default function Login() {
 
       <div className="relative w-full max-w-sm rounded-2xl border-2 border-neutral-900 bg-white p-8 shadow-[6px_6px_0_0_#14110F]">
         <Link
-          to="/"
+          to="/welcome"
           className="mb-4 inline-flex items-center gap-1.5 text-sm font-bold text-neutral-500 transition hover:text-neutral-900"
         >
           <ArrowLeft className="h-4 w-4" /> Back to Home

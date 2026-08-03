@@ -17,6 +17,18 @@ const progressSchema = new mongoose.Schema(
         type: mongoose.Schema.Types.ObjectId, // corresponds to Course.lessons[]._id
       },
     ],
+    // One entry per lesson with a quiz; resubmitting a quiz replaces the
+    // existing entry for that lesson rather than keeping attempt history.
+    quizResults: [
+      {
+        _id: false,
+        lesson: { type: mongoose.Schema.Types.ObjectId, required: true },
+        score: { type: Number, required: true }, // percentage 0-100
+        correctCount: { type: Number, required: true },
+        totalQuestions: { type: Number, required: true },
+        submittedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );

@@ -1,16 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { CheckCircle2, Circle, FileText, Lock, PlayCircle } from 'lucide-react';
+import { CheckCircle2, Circle, FileText, Lock, PlayCircle, User } from 'lucide-react';
 import { getCourse, enrollInCourse } from '../../api/courses';
-import { getCourseProgress, completeLesson } from '../../api/progress';
+import { getCourseProgress, completeLesson, submitQuiz } from '../../api/progress';
 import { getYoutubeEmbedUrl } from '../../utils/youtube';
 import { recordLessonCompletion, recordLastCourse } from '../../utils/streak';
+import { useAuth } from '../../context/AuthContext';
 import ProgressBar from '../../components/ProgressBar';
+import QuizPanel from '../../components/QuizPanel';
 
 export default function CourseViewer() {
+  const { user } = useAuth();
+  const isStudent = user?.role === 'student';
+  const isTeacher = user?.role === 'teacher';
   const { id } = useParams();
   const [course, setCourse] = useState(null);
   const [completedLessons, setCompletedLessons] = useState([]);
+  const [quizResults, setQuizResults] = useState({});
   const [activeLessonId, setActiveLessonId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [marking, setMarking] = useState(false);
@@ -21,9 +27,14 @@ export default function CourseViewer() {
     setCourse(courseData);
     setActiveLessonId((current) => current ?? courseData.lessons[0]?._id);
 
-    if (courseData.hasFullAccess) {
+    // Teachers previewing their course have no Progress document (they never
+    // "enroll"), so only fetch/track progress for actual students.
+    if (courseData.hasFullAccess && isStudent) {
       const progress = await getCourseProgress(id);
       setCompletedLessons(progress.completedLessons.map(String));
+      setQuizResults(
+        Object.fromEntries((progress.quizResults || []).map((r) => [String(r.lesson), r]))
+      );
     }
   };
 
@@ -39,15 +50,15 @@ export default function CourseViewer() {
   );
 
   useEffect(() => {
-    if (course?.hasFullAccess && activeLesson) {
-      recordLastCourse({
+    if (course?.hasFullAccess && activeLesson && isStudent) {
+      recordLastCourse(user?._id, {
         courseId: id,
         courseTitle: course.title,
         lessonId: activeLesson._id,
         lessonTitle: activeLesson.title,
       });
     }
-  }, [id, course, activeLesson]);
+  }, [id, course, activeLesson, user?._id, isStudent]);
 
   const percentage = useMemo(() => {
     if (!course || course.lessons.length === 0) return 0;
@@ -70,7 +81,7 @@ export default function CourseViewer() {
     try {
       const result = await completeLesson(id, activeLesson._id);
       setCompletedLessons(result.completedLessons.map(String));
-      recordLessonCompletion();
+      recordLessonCompletion(user?._id);
     } finally {
       setMarking(false);
     }
@@ -90,11 +101,26 @@ export default function CourseViewer() {
     <div className="flex flex-col lg:flex-row">
       {/* Main content: video + resources */}
       <div className="flex-1 px-6 py-8">
-        <Link to="/" className="text-sm font-semibold text-neutral-900 underline decoration-amber-400 decoration-4 underline-offset-4">
-          &larr; All Courses
+        <Link
+          to={isTeacher ? '/teacher' : '/'}
+          className="text-sm font-semibold text-neutral-900 underline decoration-amber-400 decoration-4 underline-offset-4"
+        >
+          &larr; {isTeacher ? 'Back to Dashboard' : 'All Courses'}
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-neutral-900">{course.title}</h1>
-        {course.hasFullAccess ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-bold text-neutral-900">{course.title}</h1>
+          {isTeacher && (
+            <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-900">
+              👀 Preview Mode
+            </span>
+          )}
+        </div>
+        {course.instructor?.name && (
+          <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-neutral-500">
+            <User className="h-3.5 w-3.5" /> By: {course.instructor.name}
+          </p>
+        )}
+        {course.hasFullAccess && isStudent ? (
           <ProgressBar percentage={percentage} className="mt-3 max-w-md" />
         ) : (
           <p className="mt-2 text-sm text-neutral-500">{course.description}</p>
@@ -144,7 +170,7 @@ export default function CourseViewer() {
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-bold text-neutral-900">{activeLesson.title}</h2>
-              {course.hasFullAccess && (
+              {course.hasFullAccess && isStudent && (
                 <button
                   onClick={handleMarkComplete}
                   disabled={marking || completedLessons.includes(activeLesson._id)}
@@ -155,6 +181,19 @@ export default function CourseViewer() {
                 </button>
               )}
             </div>
+
+            {course.hasFullAccess && isStudent && activeLesson.quiz?.length > 0 && (
+              <QuizPanel
+                key={activeLesson._id}
+                quiz={activeLesson.quiz}
+                existingResult={quizResults[activeLesson._id]}
+                onSubmit={async (answers) => {
+                  const result = await submitQuiz(id, activeLesson._id, answers);
+                  setQuizResults((prev) => ({ ...prev, [activeLesson._id]: result }));
+                  return result;
+                }}
+              />
+            )}
 
             {activeLesson.pdfUrl && (
               <a

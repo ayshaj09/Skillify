@@ -39,8 +39,14 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const completeOnboarding = async (payload) => {
+    const { data } = await api.put('/auth/onboarding', payload);
+    setUser((prev) => (prev ? { ...prev, ...data } : data));
+    return data;
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, completeOnboarding }}>
       {children}
     </AuthContext.Provider>
   );

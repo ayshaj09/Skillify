@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trash2, Users, BookOpen, Search, TrendingUp, Sparkles, Plus } from 'lucide-react';
-import { listCourses, deleteCourse, getCourseStudents } from '../../api/courses';
+import { Trash2, Users, BookOpen, Search, TrendingUp, Sparkles, Plus, Pencil } from 'lucide-react';
+import { listCourses, deleteCourse, getCourse, getCourseStudents } from '../../api/courses';
 import { getCategoryMeta } from '../../utils/courseVisuals';
 import ProgressRing from '../../components/ProgressRing';
-import CreateCourseDrawer from '../../components/CreateCourseDrawer';
+import CourseDrawer from '../../components/CourseDrawer';
 import DoodleArrow from '../../components/DoodleArrow';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -31,6 +31,8 @@ export default function TeacherDashboard() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState(null);
+  const [loadingEditId, setLoadingEditId] = useState(null);
 
   const load = async () => {
     const list = await listCourses();
@@ -68,24 +70,63 @@ export default function TeacherDashboard() {
     }
   };
 
-  const handleCreated = (course) => {
-    setCourses((prev) => [
-      {
-        _id: course._id,
-        title: course.title,
-        description: course.description,
-        category: course.category || 'General',
-        thumbnailUrl: course.thumbnailUrl,
-        lessonCount: course.lessons.length,
-        totalDuration: course.lessons.reduce((sum, l) => sum + (l.duration || 0), 0),
-        createdAt: course.createdAt,
-        students: [],
-        studentCount: 0,
-        avgPercentage: 0,
-      },
-      ...prev,
-    ]);
+  const handleAddClick = () => {
+    setEditingCourse(null);
+    setDrawerOpen(true);
+  };
+
+  const handleEditClick = async (courseId) => {
+    setLoadingEditId(courseId);
+    try {
+      const full = await getCourse(courseId);
+      setEditingCourse(full);
+      setDrawerOpen(true);
+    } finally {
+      setLoadingEditId(null);
+    }
+  };
+
+  const handleDrawerClose = () => {
     setDrawerOpen(false);
+    setEditingCourse(null);
+  };
+
+  const handleSaved = (result, isEditing) => {
+    if (isEditing) {
+      setCourses((prev) =>
+        prev.map((c) =>
+          c._id === result._id
+            ? {
+                ...c,
+                title: result.title,
+                description: result.description,
+                category: result.category || 'General',
+                thumbnailUrl: result.thumbnailUrl,
+                lessonCount: result.lessons.length,
+                totalDuration: result.lessons.reduce((sum, l) => sum + (l.duration || 0), 0),
+              }
+            : c
+        )
+      );
+    } else {
+      setCourses((prev) => [
+        {
+          _id: result._id,
+          title: result.title,
+          description: result.description,
+          category: result.category || 'General',
+          thumbnailUrl: result.thumbnailUrl,
+          lessonCount: result.lessons.length,
+          totalDuration: result.lessons.reduce((sum, l) => sum + (l.duration || 0), 0),
+          createdAt: result.createdAt,
+          students: [],
+          studentCount: 0,
+          avgPercentage: 0,
+        },
+        ...prev,
+      ]);
+    }
+    handleDrawerClose();
   };
 
   const stats = useMemo(() => {
@@ -140,10 +181,10 @@ export default function TeacherDashboard() {
             <h1 className="flex items-center gap-2 text-3xl font-bold text-neutral-900">
               Teacher Dashboard <Sparkles className="h-6 w-6 text-pink-500" />
             </h1>
-            <p className="mt-1 text-neutral-500">Manage the courses available on Skillify.</p>
+            <p className="mt-1 text-neutral-500">Manage the courses you've created on Skillify.</p>
           </div>
           <button
-            onClick={() => setDrawerOpen(true)}
+            onClick={handleAddClick}
             className="flex items-center gap-1.5 rounded-full bg-neutral-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-neutral-800"
           >
             <Plus className="h-4 w-4" />
@@ -249,7 +290,7 @@ export default function TeacherDashboard() {
                       )}
                       <div className="min-w-0">
                         <Link
-                          to={`/teacher/courses/${course._id}`}
+                          to={`/teacher/courses/${course._id}/preview`}
                           className="font-bold text-neutral-900 hover:underline"
                         >
                           {course.title}
@@ -305,6 +346,14 @@ export default function TeacherDashboard() {
                       )}
                     </div>
                     <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleEditClick(course._id)}
+                        disabled={loadingEditId === course._id}
+                        className="flex items-center gap-1.5 rounded-full border-2 border-neutral-900 px-3 py-1.5 text-sm font-semibold text-neutral-900 transition hover:bg-neutral-900 hover:text-white disabled:opacity-50"
+                      >
+                        <Pencil className="h-4 w-4" />
+                        {loadingEditId === course._id ? 'Loading...' : 'Edit'}
+                      </button>
                       <Link
                         to={`/teacher/courses/${course._id}`}
                         className="flex items-center gap-1.5 rounded-full border-2 border-neutral-900 px-3 py-1.5 text-sm font-semibold text-neutral-900 transition hover:bg-neutral-900 hover:text-white"
@@ -328,7 +377,7 @@ export default function TeacherDashboard() {
         </div>
       )}
 
-      <CreateCourseDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onCreated={handleCreated} />
+      <CourseDrawer open={drawerOpen} onClose={handleDrawerClose} onSaved={handleSaved} course={editingCourse} />
     </div>
   );
 }

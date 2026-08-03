@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
-import { createCourse } from '../api/courses';
+import { createCourse, updateCourse } from '../api/courses';
 import { CATEGORIES, getCategoryMeta } from '../utils/courseVisuals';
 import LessonPdfField from './LessonPdfField';
+import LessonQuizField from './LessonQuizField';
 import ThumbnailUploadField from './ThumbnailUploadField';
 
-const emptyLesson = { title: '', youtubeUrl: '', pdfUrl: '', pdfKey: '', pdfFileName: '', duration: '' };
+const emptyLesson = { title: '', youtubeUrl: '', pdfUrl: '', pdfKey: '', pdfFileName: '', duration: '', quiz: [] };
 const emptyForm = {
   title: '',
   description: '',
@@ -15,19 +16,49 @@ const emptyForm = {
   lessons: [{ ...emptyLesson }],
 };
 
-export default function CreateCourseDrawer({ open, onClose, onCreated }) {
+function buildFormFromCourse(course) {
+  if (!course) return emptyForm;
+  return {
+    title: course.title,
+    description: course.description,
+    category: course.category || 'General',
+    thumbnailKey: course.thumbnailKey || '',
+    thumbnailUrl: course.thumbnailUrl || '',
+    lessons: course.lessons.map((l) => ({
+      // Preserved so a plain edit doesn't reassign lesson ids — that would
+      // orphan every student's already-completed-lesson references.
+      _id: l._id,
+      title: l.title,
+      youtubeUrl: l.youtubeUrl || '',
+      pdfUrl: l.pdfKey ? '' : l.pdfUrl || '',
+      pdfKey: l.pdfKey || '',
+      pdfFileName: '',
+      duration: String(l.duration ?? ''),
+      quiz: (l.quiz || []).map((q) => ({
+        question: q.question,
+        options: [...q.options],
+        correctOptionIndex: q.correctOptionIndex,
+      })),
+    })),
+  };
+}
+
+export default function CourseDrawer({ open, onClose, onSaved, course }) {
+  const isEditing = Boolean(course);
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const reset = () => {
-    setForm(emptyForm);
-    setError('');
-  };
+  useEffect(() => {
+    if (open) {
+      setForm(buildFormFromCourse(course));
+      setError('');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, course]);
 
   const handleClose = () => {
     if (submitting) return;
-    reset();
     onClose();
   };
 
@@ -62,18 +93,19 @@ export default function CreateCourseDrawer({ open, onClose, onCreated }) {
         category: form.category,
         thumbnailKey: form.thumbnailKey,
         lessons: form.lessons.map((l) => ({
+          ...(l._id ? { _id: l._id } : {}),
           title: l.title,
           youtubeUrl: l.youtubeUrl,
           pdfUrl: l.pdfUrl,
           pdfKey: l.pdfKey,
           duration: Number(l.duration) || 0,
+          quiz: l.quiz,
         })),
       };
-      const course = await createCourse(payload);
-      onCreated(course);
-      reset();
+      const result = isEditing ? await updateCourse(course._id, payload) : await createCourse(payload);
+      onSaved(result, isEditing);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to create course.');
+      setError(err.response?.data?.message || `Failed to ${isEditing ? 'save' : 'create'} course.`);
     } finally {
       setSubmitting(false);
     }
@@ -93,7 +125,9 @@ export default function CreateCourseDrawer({ open, onClose, onCreated }) {
         }`}
       >
         <div className="flex items-center justify-between border-b-2 border-neutral-900 px-6 py-4">
-          <h2 className="text-lg font-bold text-neutral-900">New Course ✨</h2>
+          <h2 className="text-lg font-bold text-neutral-900">
+            {isEditing ? 'Edit Course ✏️' : 'New Course ✨'}
+          </h2>
           <button
             onClick={handleClose}
             className="rounded-full p-1.5 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-900"
@@ -221,6 +255,10 @@ export default function CreateCourseDrawer({ open, onClose, onCreated }) {
                       placeholder="Duration (min)"
                       className="w-full rounded-lg border-2 border-neutral-900 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 sm:w-40"
                     />
+                    <LessonQuizField
+                      quiz={lesson.quiz}
+                      onChange={(quiz) => patchLesson(index, { quiz })}
+                    />
                   </div>
                 </div>
               ))}
@@ -233,7 +271,13 @@ export default function CreateCourseDrawer({ open, onClose, onCreated }) {
               disabled={submitting}
               className="w-full rounded-full bg-neutral-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-neutral-800 disabled:opacity-60"
             >
-              {submitting ? 'Creating course...' : 'Create Course'}
+              {submitting
+                ? isEditing
+                  ? 'Saving changes...'
+                  : 'Creating course...'
+                : isEditing
+                  ? 'Save Changes'
+                  : 'Create Course'}
             </button>
           </div>
         </form>

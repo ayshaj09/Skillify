@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Clock, PlayCircle, CheckCircle2, Flame, ArrowRight, Compass } from 'lucide-react';
+import { Clock, PlayCircle, CheckCircle2, Flame, ArrowRight, Compass, User } from 'lucide-react';
 import { listCourses, enrollInCourse } from '../../api/courses';
 import { useAuth } from '../../context/AuthContext';
 import { CATEGORIES, getCategoryMeta } from '../../utils/courseVisuals';
@@ -15,10 +15,11 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [enrollingId, setEnrollingId] = useState(null);
   const [error, setError] = useState('');
-  const [activeCategory, setActiveCategory] = useState('All');
+  const [activeCategory, setActiveCategory] = useState(user?.preferences?.focusArea || 'All');
 
-  const weeklyCount = getWeeklyCompletionCount();
-  const lastCourse = getLastCourse();
+  const weeklyCount = getWeeklyCompletionCount(user?._id);
+  const lastCourse = getLastCourse(user?._id);
+  const weeklyGoal = user?.preferences?.goalLessonsPerWeek || WEEKLY_GOAL;
 
   useEffect(() => {
     listCourses()
@@ -68,7 +69,7 @@ export default function Home() {
             {/* Weekly goal */}
             <div className="flex items-center gap-4 rounded-2xl border-2 border-neutral-900 bg-pink-100 p-4">
               <ProgressRing
-                percentage={Math.min(100, (weeklyCount / WEEKLY_GOAL) * 100)}
+                percentage={Math.min(100, (weeklyCount / weeklyGoal) * 100)}
                 colorClass="text-pink-500"
                 trackClass="text-white"
               >
@@ -77,7 +78,7 @@ export default function Home() {
               <div>
                 <p className="text-xs font-semibold text-neutral-600">This week's goal</p>
                 <p className="text-lg font-bold text-neutral-900">
-                  {weeklyCount}/{WEEKLY_GOAL} lessons
+                  {weeklyCount}/{weeklyGoal} lessons
                 </p>
               </div>
             </div>
@@ -171,6 +172,11 @@ export default function Home() {
                     {emoji} {course.category || 'General'}
                   </span>
                   <h2 className="mt-2 text-base font-bold text-neutral-900">{course.title}</h2>
+                  {course.instructor?.name && (
+                    <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-neutral-500">
+                      <User className="h-3 w-3" /> By: {course.instructor.name}
+                    </p>
+                  )}
                   <p className="mt-1 line-clamp-2 flex-1 text-sm text-neutral-500">{course.description}</p>
                   <div className="mt-3 flex items-center gap-2 text-xs">
                     <span className="flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-1 font-semibold text-neutral-600">
@@ -187,9 +193,14 @@ export default function Home() {
                         e.stopPropagation();
                         navigate(`/courses/${course._id}`);
                       }}
-                      className="mt-4 flex items-center justify-center gap-1.5 rounded-full bg-neutral-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-neutral-800"
+                      className={`mt-4 flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold text-white transition ${
+                        course.percentage === 100
+                          ? 'bg-emerald-500 hover:bg-emerald-600'
+                          : 'bg-neutral-900 hover:bg-neutral-800'
+                      }`}
                     >
-                      <CheckCircle2 className="h-4 w-4" /> Continue
+                      <CheckCircle2 className="h-4 w-4" />
+                      {course.percentage === 100 ? 'Completed' : 'Continue'}
                     </button>
                   ) : (
                     <button

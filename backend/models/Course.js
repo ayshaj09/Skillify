@@ -4,6 +4,32 @@ const mongoose = require('mongoose');
 const YOUTUBE_URL_REGEX =
   /^(https?:\/\/)?(www\.)?(youtube\.com\/(watch\?v=|embed\/)|youtu\.be\/)[\w-]{11}(\S*)?$/;
 
+const quizQuestionSchema = new mongoose.Schema({
+  question: {
+    type: String,
+    required: [true, 'Question text is required'],
+    trim: true,
+  },
+  options: {
+    type: [{ type: String, trim: true }],
+    validate: {
+      validator: (arr) =>
+        Array.isArray(arr) && arr.length >= 2 && arr.length <= 4 && arr.every((o) => o && o.trim()),
+      message: 'Each question needs 2 to 4 non-empty options',
+    },
+  },
+  correctOptionIndex: {
+    type: Number,
+    required: [true, 'Correct option is required'],
+    validate: {
+      validator: function isValidOptionIndex(value) {
+        return Number.isInteger(value) && value >= 0 && value < this.options.length;
+      },
+      message: 'correctOptionIndex must reference a valid option',
+    },
+  },
+});
+
 const lessonSchema = new mongoose.Schema({
   title: {
     type: String,
@@ -34,6 +60,12 @@ const lessonSchema = new mongoose.Schema({
   duration: {
     type: Number, // duration in minutes
     default: 0,
+  },
+  // Optional multiple-choice quiz shown to students after watching this
+  // lesson. An empty array means the lesson has no quiz.
+  quiz: {
+    type: [quizQuestionSchema],
+    default: [],
   },
 });
 

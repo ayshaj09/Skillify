@@ -27,6 +27,9 @@ export default function App() {
       <Route path="/register" element={<Register />} />
 
       <Route path="/" element={<RootRedirect />} />
+      {/* Always shows the marketing page, even while logged in — used by the
+          "Skillify" logo link in the dashboard header. */}
+      <Route path="/welcome" element={<LandingPage />} />
 
       {/* Student area */}
       <Route element={<ProtectedRoute role="student" />}>
@@ -43,6 +46,10 @@ export default function App() {
           <Route path="/teacher" element={<TeacherDashboard />} />
           <Route path="/teacher/courses/new" element={<CreateCourse />} />
           <Route path="/teacher/courses/:id" element={<CourseDetail />} />
+          {/* Same viewer students use, so a teacher can preview their course's
+              videos/PDFs exactly as students see them — just without the
+              mark-complete/progress-tracking bits (handled inside CourseViewer). */}
+          <Route path="/teacher/courses/:id/preview" element={<CourseViewer />} />
         </Route>
       </Route>
 

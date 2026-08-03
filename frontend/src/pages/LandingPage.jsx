@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { getPublicCourses } from '../api/courses';
 import { CATEGORIES, getCategoryMeta } from '../utils/courseVisuals';
+import { useAuth } from '../context/AuthContext';
 import DoodleArrow from '../components/DoodleArrow';
 
 function initials(name = '') {
@@ -56,6 +57,7 @@ function CourseCard({ course }) {
 }
 
 export default function LandingPage() {
+  const { user } = useAuth();
   const [courses, setCourses] = useState([]);
   const [totalStudents, setTotalStudents] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -106,24 +108,35 @@ export default function LandingPage() {
           Skillify
         </div>
         <div className="flex items-center gap-2">
-          <Link
-            to="/login"
-            className="rounded-full border-2 border-neutral-900 px-4 py-2 text-sm font-bold text-neutral-900 transition hover:bg-neutral-900 hover:text-white"
-          >
-            Login
-          </Link>
-          <Link
-            to="/register"
-            className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-neutral-800"
-          >
-            Sign Up
-          </Link>
+          {user ? (
+            <Link
+              to={user.role === 'teacher' ? '/teacher' : '/home'}
+              className="rounded-full border-2 border-neutral-900 bg-amber-300 px-4 py-2 text-sm font-bold text-neutral-900 transition hover:bg-amber-400"
+            >
+              {user.name} <span className="text-neutral-700">({user.role})</span>
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="rounded-full border-2 border-neutral-900 px-4 py-2 text-sm font-bold text-neutral-900 transition hover:bg-neutral-900 hover:text-white"
+              >
+                Login
+              </Link>
+              <Link
+                to="/register"
+                className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-neutral-800"
+              >
+                Sign Up
+              </Link>
+            </>
+          )}
         </div>
       </header>
 
       {/* Hero */}
       <section className="relative mx-auto max-w-6xl overflow-hidden px-6 py-16 md:px-10">
-        <DoodleArrow className="pointer-events-none absolute -left-6 top-4 hidden h-24 w-36 text-neutral-900/15 lg:block" />
+        <DoodleArrow className="animate-pop-in pointer-events-none absolute -left-6 top-4 hidden h-24 w-36 text-neutral-900/15 lg:block" />
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           <div>
             <h1 className="text-4xl font-bold leading-tight text-neutral-900 md:text-5xl">
@@ -150,19 +163,34 @@ export default function LandingPage() {
           </div>
 
           <div className="relative h-72">
-            <div className="absolute left-2 top-0 w-40 -rotate-6 rounded-2xl border-2 border-neutral-900 bg-indigo-400 px-4 py-3 text-center text-sm font-bold text-white shadow-[4px_4px_0_0_#14110F]">
+            <div
+              style={{ '--tilt': '-6deg', '--delay': '0ms' }}
+              className="animate-pop-float absolute left-2 top-0 w-40 rounded-2xl border-2 border-neutral-900 bg-indigo-400 px-4 py-3 text-center text-sm font-bold text-white shadow-[4px_4px_0_0_#14110F]"
+            >
               🚀 Web Dev
             </div>
-            <div className="absolute right-4 top-6 w-40 rotate-6 rounded-2xl border-2 border-neutral-900 bg-pink-300 px-4 py-3 text-center text-sm font-bold text-neutral-900 shadow-[4px_4px_0_0_#14110F]">
+            <div
+              style={{ '--tilt': '6deg', '--delay': '90ms' }}
+              className="animate-pop-float absolute right-4 top-6 w-40 rounded-2xl border-2 border-neutral-900 bg-pink-300 px-4 py-3 text-center text-sm font-bold text-neutral-900 shadow-[4px_4px_0_0_#14110F]"
+            >
               🎨 Design
             </div>
-            <div className="absolute left-10 top-32 w-44 rotate-3 rounded-2xl border-2 border-neutral-900 bg-slate-900 px-4 py-3 text-center text-sm font-bold text-white shadow-[4px_4px_0_0_#14110F]">
+            <div
+              style={{ '--tilt': '3deg', '--delay': '180ms' }}
+              className="animate-pop-float absolute left-10 top-32 w-44 rounded-2xl border-2 border-neutral-900 bg-slate-900 px-4 py-3 text-center text-sm font-bold text-white shadow-[4px_4px_0_0_#14110F]"
+            >
               🤖 AI &amp; ML
             </div>
-            <div className="absolute right-2 top-40 w-40 -rotate-3 rounded-2xl border-2 border-neutral-900 bg-amber-300 px-4 py-3 text-center text-sm font-bold text-neutral-900 shadow-[4px_4px_0_0_#14110F]">
+            <div
+              style={{ '--tilt': '-3deg', '--delay': '270ms' }}
+              className="animate-pop-float absolute right-2 top-40 w-40 rounded-2xl border-2 border-neutral-900 bg-amber-300 px-4 py-3 text-center text-sm font-bold text-neutral-900 shadow-[4px_4px_0_0_#14110F]"
+            >
               💼 Business
             </div>
-            <div className="absolute bottom-0 left-1/2 flex h-20 w-20 -translate-x-1/2 rotate-12 items-center justify-center rounded-full border-2 border-neutral-900 bg-orange-400 text-3xl shadow-[4px_4px_0_0_#14110F]">
+            <div
+              style={{ '--tilt': '12deg', '--delay': '360ms', '--tx': '-50%' }}
+              className="animate-pop-in absolute bottom-0 left-1/2 flex h-20 w-20 items-center justify-center rounded-full border-2 border-neutral-900 bg-orange-400 text-3xl shadow-[4px_4px_0_0_#14110F]"
+            >
               ✨
             </div>
           </div>
@@ -173,12 +201,13 @@ export default function LandingPage() {
       <section className="mx-auto max-w-6xl px-6 py-10 md:px-10">
         <h2 className="text-2xl font-bold text-neutral-900">Explore Course Categories</h2>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-          {CATEGORIES.map(({ value, emoji, icon: Icon }) => {
+          {CATEGORIES.map(({ value, emoji, icon: Icon }, index) => {
             const { colors } = getCategoryMeta(value);
             return (
               <div
                 key={value}
-                className="flex flex-col items-center gap-2 rounded-2xl border-2 border-neutral-900 bg-white p-4 shadow-[3px_3px_0_0_#14110F]"
+                style={{ '--delay': `${index * 120}ms` }}
+                className="animate-float flex flex-col items-center gap-2 rounded-2xl border-2 border-neutral-900 bg-white p-4 shadow-lg shadow-neutral-900/10 transition-shadow hover:shadow-xl hover:shadow-neutral-900/15"
               >
                 <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${colors.iconBadge}`}>
                   <Icon className="h-5 w-5" />
